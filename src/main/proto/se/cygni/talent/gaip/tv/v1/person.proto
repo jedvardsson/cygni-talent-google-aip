@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package cygni.talent.gaip.tv.v1;
+
+option java_multiple_files = true;
+option java_package = "se.cygni.talent.gaip.tv.v1";
+option java_outer_classname = "PersonProto";
+
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/type/date.proto";
+import "google/type/datetime.proto";
+import "google/type/interval.proto";
+import "google/longrunning/operations.proto";
+import "google/rpc/status.proto";
+
+
+service PersonService {
+  rpc GetPerson(GetPersonRequest) returns (Person) {
+  }
+}
+
+message GetPersonRequest {
+  string person_id = 1;
+}
+
+
+message Person {
+  string person_id = 1;
+  string first_name = 2;
+  string last_name = 3;
+  optional int32 birth_year = 4;
+}
