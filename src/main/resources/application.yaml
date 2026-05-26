@@ -1,0 +1,21 @@
+spring.application.name: cygni-talent-gaip
+
+server.port: 8000
+
+spring.datasource.url: jdbc:postgresql://localhost:5432/cygni_talent_gaip
+
+spring.main.allow-bean-definition-overriding: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+grpc:
+  port: 6566
+  await-termination: 30s
+
+logging:
+  level:
+    io.grpc.netty: WARN

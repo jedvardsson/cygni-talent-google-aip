@@ -1,0 +1,212 @@
+syntax = "proto3";
+
+package cygni.talent.gaip.tv.v1;
+
+option java_multiple_files = true;
+option java_package = "se.cygni.talent.gaip.tv.v1";
+option java_outer_classname = "ProgramProto";
+
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/api/resource.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/type/date.proto";
+import "google/type/datetime.proto";
+import "google/type/interval.proto";
+import "google/longrunning/operations.proto";
+import "google/rpc/status.proto";
+
+
+service ProgramService {
+  option (google.api.default_host) = "tv.gaip.talent.cygni.se";
+
+  rpc CreateProgram(CreateProgramRequest) returns (Program) {
+    option (google.api.http) = {
+      post: "/v1/programs"
+      body: "program"
+    };
+    option (google.api.method_signature) = "program_id,program";
+  }
+  rpc UpdateProgram(UpdateProgramRequest) returns (Program) {
+    option (google.api.http) = {
+      patch: "/v1/{program.name=programs/*}"
+      body: "program"
+    };
+    option (google.api.method_signature) = "program";
+  }
+  rpc DeleteProgram(DeleteProgramRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=programs/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+  rpc GetProgram(GetProgramRequest) returns (Program) {
+    option (google.api.http) = {
+      get: "/v1/{name=programs/*}"
+    };
+    option (google.api.method_signature) = "name";
+  }
+  rpc BatchGetPrograms(BatchGetProgramsRequest) returns (BatchGetProgramsResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=programs}:batchGet"
+    };
+  }
+  rpc ListPrograms(ListProgramsRequest) returns (ListProgramsResponse) {
+    option (google.api.http) = {
+      get: "/v1/programs"
+    };
+  }
+}
+
+
+message CreateProgramRequest {
+  // The id of the program to be created.
+  string program_id = 2 [(google.api.field_behavior) = REQUIRED];
+  // The program to create.
+  Program program = 3 [(google.api.field_behavior) = REQUIRED];
+}
+
+message UpdateProgramRequest {
+  // The program to update or create.
+  Program program = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message DeleteProgramRequest {
+  // Name of the program to delete.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "tv.gaip.talent.cygni.se/Program"
+  ];
+
+  // The etag known to the client for the expected state.
+  // Used for optimistic locking.
+  string etag = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message GetProgramRequest {
+  // The name of the program to retrieve.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "tv.gaip.talent.cygni.se/Program"
+  ];
+}
+
+message BatchGetProgramsRequest {
+  // The names of the programs to retrieve.
+  // A maximum of 1000 programs can be retrieved in a batch.
+  // Format: programs/{program}
+  repeated string names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference) = {
+      type: "tv.gaip.talent.cygni.se/Program"
+    }];
+}
+
+message BatchGetProgramsResponse {
+  // Programs requested.
+  repeated Program programs = 1;
+}
+
+message ListProgramsRequest {
+  // Maximum number of programs to return.
+  int32 page_size = 2;
+
+  // The value returned by the last `ListProgramsResponse`; indicates that this is
+  // a continuation of a prior `ListPrograms` call, and that the system should
+  // return the next page of data.
+  string page_token = 3;
+}
+
+message ListProgramsResponse {
+  // The resulting programs.
+  repeated Program programs = 1;
+
+  // If not empty, indicates that there may be more topics that match the
+  // request; this value should be passed in a new `ListProgramsRequest`.
+  string next_page_token = 2;
+}
+
+
+message Program {
+  option (google.api.resource) = {
+    type: "tv.gaip.talent.cygni.se/Program"
+    pattern: "programs/{program}"
+  };
+
+  // The resource name of the program of the form `programs/{program}`.
+  string name = 1 [(google.api.field_behavior) = IDENTIFIER];
+
+  // The resource id of the program
+  string program_id = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The time this program was created
+  google.protobuf.Timestamp create_time = 3 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // The time this program was last updated
+  google.protobuf.Timestamp update_time = 4 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // If this is provided on update, it must match the server's etag.
+  string etag = 5;
+
+  // Display name for this program.
+  optional string display_name = 6 [(google.api.field_behavior) = OPTIONAL];
+
+  message Title {
+    // e.g. full, reduced, sort, original
+    string type = 3;
+
+    // an IETF BCP 47 language tag. E.g: sv, sv-SE, und (undetermined)
+    // (https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry)
+    string language = 5;
+
+    // the title text, /^.{1,200}$/.
+    string text = 6;
+  }
+
+  // the maximum number of titles for a program is restricted to 10.
+  repeated Title titles = 100;
+
+  message Description {
+    // e.g.: Plot, Summary, Generic, Source, Sell
+    string type = 3;
+
+    // an IETF BCP 47 language tag. E.g: sv, sv-SE, und (undetermined)
+    // (https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry)
+    string language = 5;
+
+    // the description text, /^.{1,1000}$/.
+    string text = 6;
+  }
+
+  // the maximum number of descriptions for a program is restricted to 10.
+  repeated Description descriptions = 101;
+
+  message CastMember {
+    // e.g.: actor, voice
+    string role = 2;
+
+    // The full name of the cast member.
+    string full_name = 4;
+
+    string character_name = 5;
+  }
+
+  // cast members in order of credit. Max 100.
+  repeated CastMember cast_members = 102;
+
+  message CrewMember {
+    // e.g: director, executive-producer
+    string role = 2;
+
+    // The full name of the crew member.
+    string full_name = 4;
+  }
+
+  // crew members in order of credit. Max 100.
+  repeated CrewMember crew_members = 103;
+}
